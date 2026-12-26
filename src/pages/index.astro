@@ -1,0 +1,403 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import PublicationCard from '../components/PublicationCard.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { profile, siteConfig } from '../data/profile';
+import syncMeta from '../data/sync-meta.json';
+import { withBase } from '../lib/paths';
+import { estimateReadingTime, formatLongDate } from '../lib/reading-time';
+
+const allPubs = await getCollection('publications');
+const totalCitations = allPubs.reduce((sum, p) => sum + (p.data.citedBy ?? 0), 0);
+const sortedPubs = [...allPubs].sort((a, b) => {
+  if (Boolean(a.data.featured) !== Boolean(b.data.featured)) {
+    return a.data.featured ? -1 : 1;
+  }
+  if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+  return (b.data.citedBy ?? 0) - (a.data.citedBy ?? 0);
+});
+const recentPubs = sortedPubs.slice(0, 3);
+
+const allCourses = await getCollection('courses');
+const activeCourses = allCourses
+  .filter((c) => c.data.status === 'active')
+  .sort((a, b) => a.data.order - b.data.order);
+const visibleCourses = activeCourses.length
+  ? activeCourses
+  : import.meta.env.DEV
+    ? allCourses
+    : [];
+const sortedVisibleCourses = [...visibleCourses].sort((a, b) => a.data.order - b.data.order);
+let previewCourses: typeof sortedVisibleCourses;
+if (siteConfig.showOpinions) {
+  previewCourses = sortedVisibleCourses.slice(0, 2);
+} else {
+  const picked: typeof sortedVisibleCourses = [];
+  const seenSemesters = new Set<string>();
+  for (const c of sortedVisibleCourses) {
+    if (!seenSemesters.has(c.data.semester)) {
+      seenSemesters.add(c.data.semester);
+      picked.push(c);
+    }
+    if (picked.length === 4) break;
+  }
+  previewCourses = picked.length ? picked : sortedVisibleCourses.slice(0, 4);
+}
+const usingDraftCourses = import.meta.env.DEV && activeCourses.length === 0 && previewCourses.length > 0;
+
+const allOpinions = siteConfig.showOpinions ? await getCollection('opinions') : [];
+const publishedOpinions = allOpinions
+  .filter((o) => !o.data.draft)
+  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime())
+  .slice(0, 2);
+---
+
+<BaseLayout>
+  <!-- Hero / Academic Identity -->
+  <section class="border-b border-border bg-surface/60">
+    <div class="mx-auto max-w-5xl px-5 py-14 sm:px-8 sm:py-20">
+      <div class="flex flex-col gap-8 sm:flex-row sm:items-center sm:gap-12">
+        <div class="shrink-0">
+          {profile.portraitUrl ? (
+            <img
+              src={withBase(profile.portraitUrl)}
+              alt={`Portrait of ${profile.fullName}`}
+              class="h-32 w-32 rounded-2xl border border-border object-cover object-[50%_35%] shadow-xs sm:h-40 sm:w-40"
+            />
+          ) : (
+            <div
+              aria-hidden="true"
+              class="flex h-28 w-28 items-center justify-center rounded-2xl border border-border bg-accent-soft font-serif text-4xl font-semibold tracking-wide text-accent sm:h-36 sm:w-36 sm:text-5xl"
+            >
+              {profile.monogram}
+            </div>
+          )}
+        </div>
+
+        <div class="min-w-0 flex-1">
+          <p class="text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            {profile.role} · {profile.faculty}
+          </p>
+          <h1 class="mt-2 font-serif text-3xl font-semibold leading-tight text-ink sm:text-4xl lg:text-[2.65rem]">
+            {profile.fullName}, <span class="whitespace-nowrap">S.T., M.Eng.</span>
+          </h1>
+          <p class="mt-2.5 text-sm font-medium text-ink-secondary sm:text-base">
+            {profile.program} · {profile.university} · {profile.city}
+          </p>
+          <p class="mt-4 max-w-2xl text-base leading-relaxed text-ink-muted">
+            {profile.tagline}
+          </p>
+
+          <div class="mt-6 flex flex-wrap items-center gap-3">
+            <a
+              href={withBase('/appointment')}
+              class="inline-flex items-center gap-2 rounded-lg bg-accent px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-accent-hover"
+            >
+              Book Appointment
+            </a>
+            <a
+              href={withBase('/publications')}
+              class="inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:border-accent hover:text-accent"
+            >
+              Publications ({allPubs.length})
+            </a>
+            <a
+              href={withBase('/cv')}
+              class="inline-flex items-center gap-2 rounded-lg px-3 py-2.5 text-sm font-medium text-accent transition-colors hover:bg-accent-soft"
+            >
+              Academic CV &rarr;
+            </a>
+          </div>
+
+          <div class="mt-6">
+            <ProfileLinks profiles={profile.profiles} />
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bio & Academic Rail -->
+  <section class="mx-auto max-w-5xl px-5 pt-14 sm:px-8 sm:pt-16">
+    <div class="grid gap-12 lg:grid-cols-12">
+      <div class="min-w-0 lg:col-span-8">
+        <SectionHeading eyebrow="Profile" title="Biography" />
+        <div class="prose-academic mt-6 space-y-4">
+          {profile.biography.map((paragraph) => <p>{paragraph}</p>)}
+        </div>
+
+        <div class="mt-12">
+          <SectionHeading eyebrow="Experience" title="Academic Appointments" />
+          <ol class="mt-6 space-y-5">
+            {
+              profile.appointments.map((item) => (
+                <li class="flex flex-col justify-between gap-1 border-l-2 border-accent/35 pl-5 sm:flex-row sm:items-baseline">
+                  <div>
+                    <h3 class="font-serif text-lg font-semibold text-ink">{item.title}</h3>
+                    <p class="text-sm font-medium text-ink-secondary">{item.institution}</p>
+                    {item.unit && <p class="text-sm text-ink-muted">{item.unit}</p>}
+                  </div>
+                  <p class="shrink-0 font-mono text-xs text-ink-muted">{item.period}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+
+        <div class="mt-12">
+          <SectionHeading eyebrow="Background" title="Education" />
+          <ol class="mt-6 space-y-5">
+            {
+              profile.education.map((edu) => (
+                <li class="flex flex-col justify-between gap-1 border-l-2 border-border-strong pl-5 sm:flex-row sm:items-baseline">
+                  <div>
+                    <h3 class="font-serif text-lg font-semibold text-ink">{edu.title}</h3>
+                    <p class="text-sm font-medium text-ink-secondary">{edu.institution}</p>
+                    {edu.location && <p class="text-sm text-ink-muted">{edu.location}</p>}
+                  </div>
+                  <p class="shrink-0 font-mono text-xs text-ink-muted">{edu.period}</p>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+
+      <!-- Quiet Side Rail -->
+      <aside class="min-w-0 space-y-6 lg:col-span-4">
+        <div class="rounded-xl border border-border bg-surface p-5">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            Research Interests
+          </h2>
+          <ul class="mt-3.5 flex flex-wrap gap-2">
+            {
+              profile.researchInterests.map((interest) => (
+                <li class="rounded-full bg-surface-muted px-3 py-1 text-xs font-medium text-ink-secondary">
+                  {interest}
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-border bg-surface p-5">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            At a Glance
+          </h2>
+          <dl class="mt-3.5 grid grid-cols-2 gap-4">
+            <div>
+              <dt class="text-xs text-ink-muted">Publications</dt>
+              <dd class="mt-0.5 font-serif text-2xl font-semibold text-ink">{allPubs.length}</dd>
+            </div>
+            <div>
+              <dt class="text-xs text-ink-muted">Citations</dt>
+              <dd class="mt-0.5 font-serif text-2xl font-semibold text-ink">
+                {totalCitations}
+              </dd>
+            </div>
+          </dl>
+          <p class="mt-3 border-t border-border pt-3 text-[11px] text-ink-muted">
+            Citations via OpenAlex · Synced {syncMeta.lastSyncedAt} (ORCID, OpenAlex &amp; CrossRef).
+          </p>
+        </div>
+
+        <div class="rounded-xl border border-border bg-surface p-5">
+          <h2 class="text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            Contact &amp; Office Hours
+          </h2>
+          <p class="mt-3 text-sm text-ink-secondary">
+            <a href={`mailto:${profile.email}`} class="link-subtle break-all">
+              {profile.email}
+            </a>
+          </p>
+          <p class="mt-2 text-xs leading-relaxed text-ink-muted">
+            {profile.department}, {profile.faculty}, {profile.university}
+          </p>
+          <a
+            href={withBase('/appointment')}
+            class="mt-4 inline-flex w-full items-center justify-center rounded-lg border border-accent/30 bg-accent-soft px-3.5 py-2 text-xs font-semibold text-accent transition-colors hover:bg-accent hover:text-white"
+          >
+            Schedule Student Consultation
+          </a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- Recent Publications Preview -->
+  <section class="mx-auto max-w-5xl px-5 pt-16 sm:px-8 sm:pt-20">
+    <SectionHeading
+      eyebrow="Research"
+      title="Recent Publications"
+      description="Selected peer-reviewed journal articles and conference proceedings."
+      actionHref={withBase('/publications')}
+      actionLabel={`View all ${allPubs.length}`}
+    />
+    <div class="mt-6 grid gap-4">
+      {recentPubs.map((entry) => <PublicationCard entry={entry} compact showTopics={false} />)}
+    </div>
+    {siteConfig.showNotionReferenceLink && (
+      <p class="mt-4 text-xs text-ink-muted">
+        Also browsable in the legacy{' '}
+        <a
+          href={siteConfig.notionPublicationsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-subtle"
+        >
+          Notion database
+        </a>
+        .
+      </p>
+    )}
+  </section>
+
+  <!-- Courses & Opinions Preview -->
+  <section class="mx-auto max-w-5xl px-5 pt-16 sm:px-8 sm:pt-20">
+    {siteConfig.showOpinions ? (
+      <div class="grid gap-12 lg:grid-cols-2">
+        <div class="min-w-0">
+          <SectionHeading
+            eyebrow="Teaching"
+            title="Courses &amp; Materials"
+            actionHref={withBase('/courses')}
+            actionLabel="All courses"
+          />
+          {usingDraftCourses && (
+            <p class="mt-4 rounded-lg border border-accent-warm/25 bg-accent-warm-soft/60 px-3.5 py-2.5 text-xs text-ink-secondary">
+              Course templates are currently displayed as drafts until real syllabi and OneDrive/Google Drive links are added.
+            </p>
+          )}
+          {previewCourses.length > 0 ? (
+            <ul class="mt-5 space-y-3.5">
+              {
+                previewCourses.map((course) => (
+                  <li>
+                    <a
+                      href={withBase(`/courses/${course.id}`)}
+                      class="block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
+                    >
+                      <div class="flex flex-wrap items-center gap-2 text-xs">
+                        <span class="font-mono font-medium text-accent">{course.data.code ?? course.data.semester}</span>
+                        <span class="text-ink-muted">· {course.data.credits} {course.data.credits === 1 ? 'Credit' : 'Credits'}</span>
+                        {course.data.status === 'draft' && (
+                          <span class="rounded bg-accent-warm-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-warm">
+                            Template
+                          </span>
+                        )}
+                      </div>
+                      <h3 class="mt-1.5 font-serif text-lg font-semibold text-ink">
+                        {course.data.title}
+                      </h3>
+                      <p class="mt-1 line-clamp-2 text-sm text-ink-muted">{course.data.summary}</p>
+                    </a>
+                  </li>
+                ))
+              }
+            </ul>
+          ) : (
+            <div class="mt-5 rounded-xl border border-dashed border-border-strong bg-surface/60 p-6">
+              <p class="font-serif text-lg font-medium text-ink">Course materials coming soon</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                Public syllabi, lecture slides, and course resource links will be listed here soon. Students seeking advising can{' '}
+                <a href={withBase('/appointment')} class="link-subtle">book an appointment</a>.
+              </p>
+            </div>
+          )}
+        </div>
+
+        <div class="min-w-0">
+          <SectionHeading
+            eyebrow="Writing"
+            title="Opinions &amp; Commentary"
+            actionHref={withBase('/opinions')}
+            actionLabel="All essays"
+          />
+          {publishedOpinions.length > 0 ? (
+            <ul class="mt-5 space-y-3.5">
+              {publishedOpinions.map((post) => (
+                <li>
+                  <a
+                    href={withBase(`/opinions/${post.id}`)}
+                    class="block rounded-xl border border-border bg-surface p-4 transition-colors hover:border-accent"
+                  >
+                    <p class="text-xs text-ink-muted">
+                      {formatLongDate(post.data.publishedAt)} · {estimateReadingTime(post.body ?? '')}
+                    </p>
+                    <h3 class="mt-1.5 font-serif text-lg font-semibold text-ink">
+                      {post.data.title}
+                    </h3>
+                    <p class="mt-1 line-clamp-2 text-sm text-ink-muted">{post.data.summary}</p>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <div class="mt-5 rounded-xl border border-dashed border-border-strong bg-surface/60 p-6">
+              <p class="font-serif text-lg font-medium text-ink">Essays coming soon</p>
+              <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+                Reflections on transportation engineering, sustainable pavements, and vocational higher education will be published here. Subscribe via{' '}
+                <a href={withBase('/opinions/rss.xml')} class="link-subtle">RSS</a> to stay updated.
+              </p>
+            </div>
+          )}
+        </div>
+      </div>
+    ) : (
+      <div>
+        <SectionHeading
+          eyebrow="Teaching"
+          title="Courses &amp; Materials"
+          description="Applied Bachelor (D4) courses taught across the 1st–4th semesters."
+          actionHref={withBase('/courses')}
+          actionLabel={`View all ${activeCourses.length}`}
+        />
+        {usingDraftCourses && (
+          <p class="mt-4 rounded-lg border border-accent-warm/25 bg-accent-warm-soft/60 px-3.5 py-2.5 text-xs text-ink-secondary">
+            Course templates are currently displayed as drafts until real syllabi and OneDrive/Google Drive links are added.
+          </p>
+        )}
+        {previewCourses.length > 0 ? (
+          <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+            {
+              previewCourses.map((course) => (
+                <li>
+                  <a
+                    href={withBase(`/courses/${course.id}`)}
+                    class="block h-full rounded-xl border border-border bg-surface p-5 transition-colors hover:border-accent"
+                  >
+                    <div class="flex flex-wrap items-center gap-2 text-xs">
+                      <span class="rounded bg-accent-soft px-2 py-0.5 font-mono font-medium text-accent">
+                        {course.data.code ?? course.data.semester}
+                      </span>
+                      <span class="text-ink-muted">· {course.data.credits} {course.data.credits === 1 ? 'Credit' : 'Credits'}</span>
+                      {course.data.status === 'draft' && (
+                        <span class="rounded bg-accent-warm-soft px-1.5 py-0.5 text-[10px] font-medium text-accent-warm">
+                          Template
+                        </span>
+                      )}
+                    </div>
+                    <h3 class="mt-2.5 font-serif text-lg font-semibold text-ink">
+                      {course.data.title}
+                    </h3>
+                    <p class="mt-1 line-clamp-2 text-sm text-ink-muted">{course.data.summary}</p>
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        ) : (
+          <div class="mt-6 rounded-xl border border-dashed border-border-strong bg-surface/60 p-6">
+            <p class="font-serif text-lg font-medium text-ink">Course materials coming soon</p>
+            <p class="mt-1.5 text-sm leading-relaxed text-ink-muted">
+              Public syllabi, lecture slides, and course resource links will be listed here soon. Students seeking advising can{' '}
+              <a href={withBase('/appointment')} class="link-subtle">book an appointment</a>.
+            </p>
+          </div>
+        )}
+      </div>
+    )}
+  </section>
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import type { AcademicProfileLink } from '../data/profile';
+
+interface Props {
+  profiles: AcademicProfileLink[];
+  compact?: boolean;
+}
+
+const { profiles, compact = false } = Astro.props;
+---
+
+<ul class:list={['flex flex-wrap gap-2', compact ? 'text-xs' : 'text-sm']}>
+  {
+    profiles.map((p) => (
+      <li>
+        <a
+          href={p.url}
+          target="_blank"
+          rel="noopener noreferrer"
+          class:list={[
+            'inline-flex items-center gap-1.5 rounded-full border border-border bg-surface font-medium text-ink-secondary transition-colors hover:border-accent hover:bg-accent-soft hover:text-accent',
+            compact ? 'px-2.5 py-1' : 'px-3.5 py-1.5',
+          ]}
+        >
+          <span>{compact ? p.shortLabel : p.label}</span>
+          <svg class="h-3 w-3 opacity-60" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17L17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </li>
+    ))
+  }
+</ul>

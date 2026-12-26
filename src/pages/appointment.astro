@@ -1,0 +1,130 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+
+const { appointment } = profile;
+---
+
+<BaseLayout
+  title="Appointment"
+  description={`Schedule student advising, thesis consultation, or academic meetings with ${profile.fullName}.`}
+  canonicalPath="/appointment"
+>
+  <section class="mx-auto max-w-4xl px-5 py-12 sm:px-8 sm:py-16">
+    <p class="text-xs font-semibold uppercase tracking-widest text-accent-warm">Consultation</p>
+    <h1 class="mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl">
+      Student Appointments
+    </h1>
+    <p class="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
+      Book a consultation for coursework questions, final project / thesis advising, or academic collaboration using the Google Calendar appointment schedule below.
+    </p>
+
+    <!-- Primary Booking Card -->
+    <div class="mt-8 rounded-2xl border border-accent/25 bg-surface p-6 sm:p-8">
+      <div class="flex flex-col justify-between gap-6 sm:flex-row sm:items-center">
+        <div>
+          <h2 class="font-serif text-2xl font-semibold text-ink">Google Calendar Booking</h2>
+          <p class="mt-1.5 text-sm leading-relaxed text-ink-secondary">
+            Time zone: <strong class="font-medium text-ink">{appointment.timezone}</strong> · Typical duration: {appointment.typicalDuration}.
+          </p>
+          <p class="mt-1 text-xs text-ink-muted">
+            Instant confirmation and calendar invitation are handled automatically by Google Calendar.
+          </p>
+        </div>
+        <a
+          href={appointment.bookingUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-accent px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-accent-hover"
+        >
+          Open Booking Calendar
+          <svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M7 17L17 7M9 7h8v8" />
+          </svg>
+        </a>
+      </div>
+
+      {appointment.embedUrl && (
+        <div class="mt-6 overflow-hidden rounded-xl border border-border bg-canvas">
+          <iframe
+            src={appointment.embedUrl}
+            title="Google Calendar Appointment Schedule"
+            class="h-[640px] w-full border-0"
+            loading="lazy"
+          />
+        </div>
+      )}
+    </div>
+
+    <!-- Office Hours & Guidelines -->
+    <div class="mt-10 grid gap-6 sm:grid-cols-2">
+      <div class="rounded-xl border border-border bg-surface p-6">
+        <h2 class="font-serif text-xl font-semibold text-ink">Office Hours &amp; Location</h2>
+        <div class="mt-4 space-y-4">
+          {appointment.officeHours.map((slot) => (
+            <div class="border-l-2 border-accent/40 pl-4">
+              <p class="text-sm font-semibold text-ink">{slot.day}</p>
+              <p class="text-sm text-ink-secondary">{slot.time}</p>
+              <p class="text-xs text-ink-muted">{slot.mode}</p>
+              {slot.note && <p class="mt-1 text-xs text-ink-muted">{slot.note}</p>}
+            </div>
+          ))}
+        </div>
+        <p class="mt-5 border-t border-border pt-4 text-xs leading-relaxed text-ink-muted">
+          <strong class="font-medium text-ink-secondary">Location:</strong> {appointment.officeLocation}
+        </p>
+      </div>
+
+      <div class="rounded-xl border border-border bg-surface p-6">
+        <h2 class="font-serif text-xl font-semibold text-ink">Before Your Appointment</h2>
+        <ul class="mt-4 space-y-2.5 text-sm leading-relaxed text-ink-secondary">
+          {appointment.guidelines.map((tip, i) => (
+            <li class="flex gap-2.5">
+              <span class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent-soft font-mono text-[11px] font-semibold text-accent">
+                {i + 1}
+              </span>
+              <span>{tip}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+
+    <!-- Direct Email Alternative -->
+    <div class="mt-6 flex flex-col justify-between gap-4 rounded-xl border border-border bg-surface-muted/60 p-5 sm:flex-row sm:items-center">
+      <div>
+        <p class="text-sm font-medium text-ink">Need a time outside available slots?</p>
+        <p class="mt-0.5 text-sm text-ink-muted">
+          Send an email to{' '}
+          <a href={`mailto:${profile.email}`} class="link-subtle">{profile.email}</a>{' '}
+          with your name, NIM (for students), and preferred dates.
+        </p>
+      </div>
+      <button
+        id="copy-email-btn"
+        type="button"
+        data-email={profile.email}
+        class="shrink-0 rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+      >
+        Copy Email
+      </button>
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('copy-email-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      const email = btn.dataset.email || '';
+      try {
+        await navigator.clipboard.writeText(email);
+        btn.textContent = 'Copied!';
+        setTimeout(() => (btn.textContent = 'Copy Email'), 1600);
+      } catch {
+        window.prompt('Copy email address:', email);
+      }
+    });
+  })();
+</script>

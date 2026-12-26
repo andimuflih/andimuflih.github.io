@@ -1,0 +1,13 @@
+---
+interface Props {
+  title: string;
+  body: string;
+}
+
+const { title, body } = Astro.props;
+---
+
+<aside class="rounded-xl border border-accent-warm/25 bg-accent-warm-soft/70 px-5 py-4 text-sm text-ink-secondary">
+  <p class="font-medium text-accent-warm">{title}</p>
+  <p class="mt-1 leading-relaxed">{body}</p>
+</aside>

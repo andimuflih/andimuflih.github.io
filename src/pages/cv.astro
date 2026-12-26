@@ -1,0 +1,193 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { profile } from '../data/profile';
+import { formatApaCitation } from '../lib/citations';
+import { withBase } from '../lib/paths';
+
+const allPubs = await getCollection('publications');
+const journals = allPubs
+  .filter((p) => p.data.type === 'journal-article')
+  .sort((a, b) => b.data.year - a.data.year);
+const conferences = allPubs
+  .filter((p) => p.data.type === 'conference-paper')
+  .sort((a, b) => b.data.year - a.data.year);
+const otherPubs = allPubs
+  .filter((p) => p.data.type !== 'journal-article' && p.data.type !== 'conference-paper')
+  .sort((a, b) => b.data.year - a.data.year);
+
+const activeCourses = (await getCollection('courses'))
+  .filter((c) => c.data.status === 'active')
+  .sort((a, b) => a.data.order - b.data.order);
+
+const teachingBySemester = new Map<string, typeof activeCourses>();
+for (const course of activeCourses) {
+  const list = teachingBySemester.get(course.data.semester) ?? [];
+  list.push(course);
+  teachingBySemester.set(course.data.semester, list);
+}
+---
+
+<BaseLayout
+  title="Academic CV"
+  description={`Printable academic curriculum vitae of ${profile.displayName}.`}
+  canonicalPath="/cv"
+>
+  <section class="mx-auto max-w-4xl px-5 py-10 sm:px-8 sm:py-14">
+    <div class="no-print mb-6 flex flex-wrap items-center justify-between gap-3">
+      <a href={withBase('/')} class="link-subtle text-sm font-medium">&larr; Back to Bio</a>
+      <div class="flex flex-wrap gap-2">
+        {profile.cvPdfUrl && (
+          <a
+            href={withBase(profile.cvPdfUrl)}
+            target="_blank"
+            rel="noopener noreferrer"
+            class="rounded-lg border border-border-strong bg-surface px-3.5 py-2 text-xs font-medium text-ink hover:border-accent hover:text-accent"
+          >
+            Download PDF CV
+          </a>
+        )}
+        <button
+          id="print-cv-btn"
+          type="button"
+          class="rounded-lg bg-accent px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-accent-hover"
+        >
+          Print / Save as PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="print-clean rounded-2xl border border-border bg-surface p-7 sm:p-12">
+      <header class="border-b border-border pb-6">
+        <h1 class="font-serif text-3xl font-semibold text-ink">{profile.displayName}</h1>
+        <p class="mt-1.5 text-sm font-medium text-ink-secondary">
+          {profile.role} · {profile.program}
+        </p>
+        <p class="text-sm text-ink-muted">
+          {profile.department}, {profile.faculty}, {profile.university} · {profile.city}
+        </p>
+        <p class="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-xs text-ink-muted">
+          <span>Email: <a href={`mailto:${profile.email}`} class="text-accent">{profile.email}</a></span>
+          <span>ORCID: {profile.identifiers.orcid}</span>
+          <span>Scopus: {profile.identifiers.scopusAuthorId}</span>
+          <span>SINTA: {profile.identifiers.sintaId}</span>
+        </p>
+      </header>
+
+      <section class="print-avoid-break mt-7">
+        <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+          Research Interests
+        </h2>
+        <p class="mt-3 text-sm text-ink-secondary">{profile.researchInterests.join(' · ')}</p>
+      </section>
+
+      <section class="print-avoid-break mt-7">
+        <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+          Academic Appointments
+        </h2>
+        <ul class="mt-3 space-y-3 text-sm">
+          {profile.appointments.map((item) => (
+            <li class="flex flex-col justify-between gap-0.5 sm:flex-row">
+              <div>
+                <p class="font-semibold text-ink">{item.title}, {item.institution}</p>
+                {item.unit && <p class="text-ink-muted">{item.unit}</p>}
+              </div>
+              <span class="shrink-0 font-mono text-xs text-ink-muted">{item.period}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section class="print-avoid-break mt-7">
+        <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+          Education
+        </h2>
+        <ul class="mt-3 space-y-3 text-sm">
+          {profile.education.map((edu) => (
+            <li class="flex flex-col justify-between gap-0.5 sm:flex-row">
+              <div>
+                <p class="font-semibold text-ink">{edu.title}</p>
+                <p class="text-ink-muted">{edu.institution}{edu.location ? ` · ${edu.location}` : ''}</p>
+              </div>
+              <span class="shrink-0 font-mono text-xs text-ink-muted">{edu.period}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      {journals.length > 0 && (
+        <section class="mt-7">
+          <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            Journal Articles ({journals.length})
+          </h2>
+          <ol class="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-ink-secondary [overflow-wrap:anywhere]">
+            {journals.map((entry) => (
+              <li class="print-avoid-break">
+                {formatApaCitation({ id: entry.id, ...entry.data })}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {conferences.length > 0 && (
+        <section class="mt-7">
+          <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            Conference Papers ({conferences.length})
+          </h2>
+          <ol class="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-ink-secondary [overflow-wrap:anywhere]">
+            {conferences.map((entry) => (
+              <li class="print-avoid-break">
+                {formatApaCitation({ id: entry.id, ...entry.data })}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {otherPubs.length > 0 && (
+        <section class="mt-7">
+          <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            Other Works ({otherPubs.length})
+          </h2>
+          <ol class="mt-3 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-ink-secondary [overflow-wrap:anywhere]">
+            {otherPubs.map((entry) => (
+              <li class="print-avoid-break">
+                {formatApaCitation({ id: entry.id, ...entry.data })}
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+
+      {activeCourses.length > 0 && (
+        <section class="print-avoid-break mt-7">
+          <h2 class="border-b border-border pb-1.5 text-xs font-semibold uppercase tracking-widest text-accent-warm">
+            Teaching ({activeCourses.length} Courses · Applied Bachelor D4)
+          </h2>
+          <div class="mt-3 space-y-2.5 text-sm text-ink-secondary">
+            {[...teachingBySemester.entries()].map(([semester, courses]) => (
+              <p class="print-avoid-break leading-relaxed">
+                <strong class="font-semibold text-ink">{semester}:</strong>{' '}
+                {courses
+                  .map((c) => {
+                    const creditLabel = `${c.data.credits} ${c.data.credits === 1 ? 'credit' : 'credits'}`;
+                    return c.data.code
+                      ? `${c.data.code} ${c.data.title} (${creditLabel})`
+                      : `${c.data.title} (${creditLabel})`;
+                  })
+                  .join(' · ')}
+              </p>
+            ))}
+          </div>
+        </section>
+      )}
+    </div>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  document.getElementById('print-cv-btn')?.addEventListener('click', () => {
+    window.print();
+  });
+</script>

@@ -1,0 +1,29 @@
+{
+  "title": "Perbandingan Model Interaksi Ikatan Fullbond dan Frictionless terhadap Respon Regangan pada Lapisan Perkerasan Lentur Menggunakan Metode Elemen Hingga",
+  "authors": [
+    "Andi Muflih Marsuq Muthaher",
+    "Griselda Junianda Velantika",
+    "Anno Mahfuda",
+    "Muh Bahrul Ulum Al Karimi",
+    "Anita Lestari Condro Winarsih"
+  ],
+  "year": 2026,
+  "type": "journal-article",
+  "venue": "Jurnal Arsip Rekayasa Sipil dan Perencanaan",
+  "volume": "9",
+  "issue": "1",
+  "pages": "22-30",
+  "publisher": "LPPM Universitas Syiah Kuala",
+  "doi": "10.24815/jarsp.v9i1.1840",
+  "url": "https://doi.org/10.24815/jarsp.v9i1.1840",
+  "citedBy": 0,
+  "topics": [
+    "Pavement Engineering",
+    "Structural Analysis"
+  ],
+  "abstract": "This research provides an overview of the influence of interaction models between asphalt layers, specifically frictionless and fullbond interactions, on the strain response in critical layers of the pavement, namely the bottom asphalt layer and the top subgrade layer. This research uses the finite element method in modeling the flexible pavement and its interlayer interaction to determine the resulting strain response. The finite element modeling results using ABAQUS indicate that greater strain responses are produced in the frictionless interaction model compared to the fullbond interaction model. Due to these higher strain responses, the frictionless interaction model results in reduced load repetitions and a shorter pavement service life. These pessimistic values, if used in mechanistic-empirical modeling analysis, would necessitate an increase in the thickness of the pavement layers and the use of materials with higher stiffness to reduce the strain responses and to enhance the load repetition and extend the service life of the planned flexible pavement",
+  "sources": [
+    "crossref",
+    "openalex"
+  ]
+}

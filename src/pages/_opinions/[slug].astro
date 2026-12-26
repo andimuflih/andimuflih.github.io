@@ -1,0 +1,115 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { profile } from '../../data/profile';
+import { withBase } from '../../lib/paths';
+import { estimateReadingTime, formatLongDate } from '../../lib/reading-time';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('opinions');
+  const published = posts
+    .filter((p) => !p.data.draft)
+    .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
+
+  return published.map((post, idx) => ({
+    params: { slug: post.id },
+    props: {
+      post,
+      newer: idx > 0 ? published[idx - 1] : null,
+      older: idx < published.length - 1 ? published[idx + 1] : null,
+    },
+  }));
+}
+
+const { post, newer, older } = Astro.props;
+const { Content } = await render(post);
+const readTime = estimateReadingTime(post.body ?? '');
+
+const articleSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: post.data.title,
+  description: post.data.summary,
+  datePublished: post.data.publishedAt.toISOString(),
+  dateModified: (post.data.updatedAt ?? post.data.publishedAt).toISOString(),
+  author: { '@type': 'Person', name: profile.fullName },
+};
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.summary}
+  canonicalPath={`/opinions/${post.id}`}
+  jsonLd={articleSchema}
+  ogType="article"
+>
+  <article class="mx-auto max-w-[68ch] px-5 py-12 sm:px-8 sm:py-16">
+    <a href={withBase('/opinions')} class="link-subtle text-sm font-medium">
+      &larr; Back to Opinions
+    </a>
+
+    <header class="mt-6 border-b border-border pb-6">
+      <p class="text-xs text-ink-muted">
+        {formatLongDate(post.data.publishedAt)} · {readTime}
+        {post.data.updatedAt && ` · Updated ${formatLongDate(post.data.updatedAt)}`}
+      </p>
+      <h1 class="mt-2 font-serif text-3xl font-semibold leading-tight text-ink sm:text-4xl">
+        {post.data.title}
+      </h1>
+      <p class="mt-3 text-base leading-relaxed text-ink-muted">{post.data.summary}</p>
+      <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+        <ul class="flex flex-wrap gap-1.5">
+          {post.data.tags.map((tag) => (
+            <li class="rounded-full bg-surface-muted px-2.5 py-0.5 text-[11px] font-medium text-ink-secondary">
+              {tag}
+            </li>
+          ))}
+        </ul>
+        <button
+          id="share-link-btn"
+          type="button"
+          class="rounded-md border border-border bg-surface px-2.5 py-1 text-xs font-medium text-ink-secondary hover:border-accent hover:text-accent"
+        >
+          Copy link
+        </button>
+      </div>
+    </header>
+
+    <div class="prose-academic mt-8">
+      <Content />
+    </div>
+
+    {(newer || older) && (
+      <nav aria-label="Adjacent essays" class="mt-12 grid gap-4 border-t border-border pt-6 sm:grid-cols-2">
+        {older ? (
+          <a href={withBase(`/opinions/${older.id}`)} class="rounded-lg border border-border bg-surface p-4 hover:border-accent">
+            <span class="text-xs text-ink-muted">&larr; Older</span>
+            <p class="mt-1 font-serif text-base font-semibold text-ink">{older.data.title}</p>
+          </a>
+        ) : <div />}
+        {newer && (
+          <a href={withBase(`/opinions/${newer.id}`)} class="rounded-lg border border-border bg-surface p-4 text-right hover:border-accent">
+            <span class="text-xs text-ink-muted">Newer &rarr;</span>
+            <p class="mt-1 font-serif text-base font-semibold text-ink">{newer.data.title}</p>
+          </a>
+        )}
+      </nav>
+    )}
+  </article>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('share-link-btn');
+    if (!btn) return;
+    btn.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(window.location.href);
+        btn.textContent = 'Link copied!';
+        setTimeout(() => (btn.textContent = 'Copy link'), 1600);
+      } catch {
+        window.prompt('Copy article URL:', window.location.href);
+      }
+    });
+  })();
+</script>

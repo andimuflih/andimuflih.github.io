@@ -1,0 +1,26 @@
+{
+  "title": "Penggunaan Simulasi Komputer Untuk Optimalisasi Kebutuhan Alat Berat Pekerjaan Pemindahan Tanah",
+  "authors": [
+    "Andi Muflih Marsuq Muthaher",
+    "Arief Setiawan Budi Nugroho",
+    "Akhmad Aminullah"
+  ],
+  "year": 2021,
+  "type": "journal-article",
+  "venue": "Rekayasa Sipil",
+  "volume": "15",
+  "issue": "2",
+  "pages": "142-149",
+  "publisher": "Brawijaya University",
+  "doi": "10.21776/ub.rekayasasipil.2021.015.02.9",
+  "url": "https://doi.org/10.21776/ub.rekayasasipil.2021.015.02.9",
+  "topics": [
+    "Construction Simulation"
+  ],
+  "abstract": "Earthmoving work is often performed based on simple calculation and experience. This practice may work on a small project. However, for a big project in which a large excavation volume must be accomplished, managing the work become more complex. Some different equipment in various types and sizes need to be assigned. Project managers should determine the best combination of equipment with the correct amount to achieve a satisfactory result. This research was conducted to optimize the productivity-cost index in earthmoving works using a discrete event simulation (DES) analysis in four different schemes. An underpass project in Yogyakarta was used as the case study. The optimal combination of equipment was determined by the highest value of the productivity-cost index. The result shows that the highest productivity-cost index of 18.22 was achieved by the combination of four big excavators and 90 small trucks (2E4 90D1). It offered a better productivity-cost index compare to the contractors existing equipment combination which could only reach a productivity-cost index of 5.3.",
+  "lockAuthors": true,
+  "sources": [
+    "crossref",
+    "orcid"
+  ]
+}

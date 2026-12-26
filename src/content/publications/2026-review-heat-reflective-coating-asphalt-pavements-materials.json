@@ -1,0 +1,28 @@
+{
+  "title": "Review of heat reflective coating for asphalt pavements: materials, performance, and sustainability",
+  "authors": [
+    "Fardzanela Suwarto",
+    "Andi Muflih Marsuq Muthaher",
+    "Dita Mentari Putri"
+  ],
+  "year": 2026,
+  "type": "conference-paper",
+  "venue": "IOP Conference Series: Earth and Environmental Science",
+  "volume": "1686",
+  "issue": "1",
+  "pages": "012007",
+  "publisher": "IOP Publishing",
+  "doi": "10.1088/1755-1315/1686/1/012007",
+  "url": "https://doi.org/10.1088/1755-1315/1686/1/012007",
+  "pdfUrl": "https://iopscience.iop.org/article/10.1088/1755-1315/1686/1/012007/pdf",
+  "citedBy": 0,
+  "topics": [
+    "Pavement Engineering",
+    "Sustainable Materials"
+  ],
+  "abstract": "Heat-reflective coatings have attracted increasing attention as a cool pavement technology to reduce pavement temperature and mitigate the urban heat island effect. This study provides a systematic literature review following the PRISMA guidelines to synthesise the current state of knowledge on HRC materials, performance, and sustainability. The review examines the material properties, optical and thermal performance, sustainability factors and research gaps. The study suggest that recent research has been more focused on the optimisation of existing coating systems rather than on the development of entirely novel materials. Epoxy and acrylic remain the most used binders. The material innovation concentrates on TiO2-based pigments for enhanced optical and cooling properties. Fillers and additives are mainly incorporated to improve thermal insulation, durability, and coating application. Thermal performance has been widely evaluated; however, laboratory methodologies, testing conditions, and field validation remain inconsistent. Although optical characterisation has shifted toward UV–Vis–NIR spectral analysis, predictive relationships between spectral reflectance and cooling performance remain limited. Sustainability research has introduced recycled materials and eco-friendly pigments, but quantitative life-cycle assessment remains scarce. Future research should integrate material development, standardised performance evaluation, and life-cycle sustainability assessment.",
+  "sources": [
+    "crossref",
+    "openalex"
+  ]
+}

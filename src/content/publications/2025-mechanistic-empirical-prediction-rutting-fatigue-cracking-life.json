@@ -1,0 +1,28 @@
+{
+  "title": "Mechanistic-Empirical Prediction of Rutting and Fatigue Cracking Life for Porous Asphalt Modified with Nano-Silica (Nano-SiO2)",
+  "authors": [
+    "Andi Muflih Marsuq Muthaher",
+    "Fardzanela Suwarto",
+    "Dita Mentari Putri"
+  ],
+  "year": 2025,
+  "type": "conference-paper",
+  "venue": "E3S Web of Conferences",
+  "volume": "674",
+  "pages": "06003",
+  "publisher": "EDP Sciences",
+  "doi": "10.1051/e3sconf/202567406003",
+  "url": "https://doi.org/10.1051/e3sconf/202567406003",
+  "pdfUrl": "https://www.e3s-conferences.org/articles/e3sconf/pdf/2025/74/e3sconf_eic2025_06003.pdf",
+  "citedBy": 2,
+  "topics": [
+    "Pavement Engineering",
+    "Sustainable Materials"
+  ],
+  "abstract": "Porous asphalt is widely known for its excellent surface water drainage capabilities, but it has structural durability weaknesses that make it susceptible to damage such as rutting and fatigue cracking. One effort to overcome this problem is by adding nano materials such as Nano-Silica (Nano-SiO2), but quantitative evaluation of its impact on the overall service life of pavement is still limited. Therefore, this study aims to predict the increase in service life against rutting and fatigue cracking damage in porous asphalt pavement modified with Nano-Silica. The method used is a mechanistic-empirical approach, where the dynamic modulus (|E*|) of the mixture is predicted from the rheological data of the binder, which is then used in the KENLAYER program with a hybrid model (linear/non-linear elastic) to calculate the critical strain. The main results show that Nano-SiO2 modification successfully increased the |E*| value by 33.3%, which directly reduced the critical strain and increased the predicted service life of the pavement from 13.38 years (original mixture) to 14.25 years (modified mixture). However, it was also found that rutting in the weak subgrade layer remained the main failure mode that determined the performance of both types of pavements.",
+  "featured": true,
+  "sources": [
+    "crossref",
+    "openalex"
+  ]
+}

@@ -1,0 +1,29 @@
+{
+  "title": "Life cycle cost evaluation of porous asphalt modified with nano-silica and crumb rubber",
+  "authors": [
+    "Dita Mentari Putri",
+    "Fardzanela Suwarto",
+    "Andi Muflih Marsuq Muthaher"
+  ],
+  "year": 2026,
+  "type": "conference-paper",
+  "venue": "IOP Conference Series: Earth and Environmental Science",
+  "volume": "1686",
+  "issue": "1",
+  "pages": "012012",
+  "publisher": "IOP Publishing",
+  "doi": "10.1088/1755-1315/1686/1/012012",
+  "url": "https://doi.org/10.1088/1755-1315/1686/1/012012",
+  "pdfUrl": "https://iopscience.iop.org/article/10.1088/1755-1315/1686/1/012012/pdf",
+  "citedBy": 0,
+  "topics": [
+    "Pavement Engineering",
+    "Sustainable Materials",
+    "Life Cycle Analysis"
+  ],
+  "abstract": "Porous asphalt provides effective surface drainage; however, pavement rehabilitation requirements throughout its service life may substantially affect the long-term costs. This study emphasizes the life cycle cost (LCC) performance of porous asphalt modified with nano-silica and crumb rubber to evaluate its economic feasibility over its service period. Three pavement alternatives were evaluated: conventional porous asphalt (PA-C), porous asphalt with 6% nano-silica (PA-NS), and porous asphalt with 6% nano-silica and 10% crumb rubber (PA-NSCR). The assessment was conducted for a pavement section measuring 1,000 m in length, 3.5 m in width, and 0.0762 m in thickness. Initial construction, annual maintenance, and overlay were incorporated into a net present value model using a 5% real discount rate over 15-, 20-, and 25-year periods. The overlay intervals were set at 15 years for PA-C and 20 years for the modified alternatives. The resulting LCC of PA-NSCR were IDR 1.481, 1.501, and 1.766 billion for the 15-, 20-, and 25-year periods, respectively. Over the principal 20-year period, PA-NSCR exceeded PA-C by 12.56%, mainly because of nano-silica and crumb rubber prices. Although PA-NSCR does not have the lowest LCC, its economic competitiveness can be improved through bulk material procurement.",
+  "sources": [
+    "crossref",
+    "openalex"
+  ]
+}

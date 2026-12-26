@@ -1,0 +1,52 @@
+name: Sync Academic Publications
+
+on:
+  workflow_dispatch:
+  schedule:
+    # Run once a month on the 1st at 03:00 UTC (10:00 WIB)
+    - cron: '0 3 1 * *'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Sync ORCID, OpenAlex, and CrossRef
+        env:
+          OPENALEX_API_KEY: ${{ secrets.OPENALEX_API_KEY }}
+        run: npm run sync:pubs
+
+      - name: Validate synced content
+        env:
+          ASTRO_TELEMETRY_DISABLED: '1'
+        run: npm run check
+
+      - name: Open Pull Request if publications changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: chore/sync-publications
+          commit-message: 'chore: sync publications from ORCID, OpenAlex, and CrossRef'
+          title: 'chore: sync academic publications'
+          body: |
+            Automated publication sync pulled updated metadata and citations from ORCID, OpenAlex, CrossRef, and any local BibTeX files in `src/data/imports/`.
+
+            Please review new entries or citation updates before merging into `main`.
+          add-paths: |
+            src/content/publications/
+            src/data/sync-meta.json

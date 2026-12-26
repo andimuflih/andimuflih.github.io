@@ -1,0 +1,30 @@
+{
+  "title": "Environmental Impact of Highway Construction Based on Equipment Usage Analysis",
+  "authors": [
+    "Muh Bahrul Ulum Al Karimi",
+    "Moh Nur Sholeh",
+    "Andi Muflih Marsuq Muthaher",
+    "Dita Kusumaningrum",
+    "Agnes Fransiska Ginting"
+  ],
+  "year": 2026,
+  "type": "conference-paper",
+  "venue": "IOP Conference Series: Earth and Environmental Science",
+  "volume": "1686",
+  "issue": "1",
+  "pages": "012014",
+  "publisher": "IOP Publishing",
+  "doi": "10.1088/1755-1315/1686/1/012014",
+  "url": "https://doi.org/10.1088/1755-1315/1686/1/012014",
+  "pdfUrl": "https://iopscience.iop.org/article/10.1088/1755-1315/1686/1/012014/pdf",
+  "citedBy": 0,
+  "topics": [
+    "Sustainable Materials",
+    "Construction Simulation"
+  ],
+  "abstract": "The increasingly evident impact of global warming demands that all aspects of work related to the environment be required to consider environmental factors in the work process, especially in the sector of road construction. The selection of road pavements not only considers the durability and life cycle cost of the road but must also consider the environmental impact, especially during the construction process. In the construction process, the use of heavy equipment is necessary, and heavy equipment produces carbon dioxside emissions that can contribute to the ongoing global warming. The purpose of this study is to assess the environmental impact during the road construction process based on the analysis of heavy equipment usage from the planning results. This study does not consider the environmental impact during the road maintenance phase. The types of road pavement analysed are flexible and rigid pavements planned according to the Indonesian Pavement Design Manual. The results of this study show that rigid pavements produce higher fuel consumption and carbon dioxside emissions compared to flexible pavements. This can occur because the process of its production, distribution, and levelling requires several heavy equipment items. Besides that, the power consumption of concrete and asphalt paver machines is also different because concrete has a different specific weight and other materials. Based on heavy equipment contribution, Trucks mixer contributes highest fuel consumption and produce carbon dioxide emissions. The results of this study provide insights and serve as one of the considerations for stakeholders in planning roads.",
+  "sources": [
+    "crossref",
+    "openalex"
+  ]
+}

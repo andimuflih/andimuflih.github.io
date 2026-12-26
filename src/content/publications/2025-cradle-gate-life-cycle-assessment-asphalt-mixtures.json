@@ -1,0 +1,32 @@
+{
+  "title": "Cradle-to-gate life cycle assessment of asphalt mixtures incorporating nano silica",
+  "authors": [
+    "Fardzanela Suwarto",
+    "Dita Mentari Putri",
+    "Andi Muflih Marsuq Muthaher",
+    "Zuni Asih Nurhidayati"
+  ],
+  "year": 2025,
+  "type": "conference-paper",
+  "venue": "IOP Conference Series: Earth and Environmental Science",
+  "volume": "1556",
+  "issue": "1",
+  "pages": "012063",
+  "publisher": "IOP Publishing",
+  "doi": "10.1088/1755-1315/1556/1/012063",
+  "url": "https://doi.org/10.1088/1755-1315/1556/1/012063",
+  "pdfUrl": "https://iopscience.iop.org/article/10.1088/1755-1315/1556/1/012063/pdf",
+  "citedBy": 1,
+  "topics": [
+    "Pavement Engineering",
+    "Sustainable Materials",
+    "Life Cycle Analysis"
+  ],
+  "abstract": "Improving the durability of asphalt pavements remains a key challenge for the road sector. Among the many additives studied, nano-silica has drawn attention for its ability to enhance mechanical properties. Nonetheless, the environmental impact of using this material into asphalt production remains largely unknown. This research employs Life Cycle Assessment (LCA) to examine the effects of using nano-silica to surface course mixtures. The system boundary comprises raw material extraction and processing, transportation, and asphalt mixing, with environmental burdens quantified using the ReCiPe 2016 Midpoint (H) method in SimaPro 9.3.3. A 1-km road section, 3.5 m wide and 40 mm thick, serves as the functional unit. Results show that raw material production and the mixing stage dominate most impact categories. Although adding 2% nano-silica by binder weight had little influence on the majority of categories, it significantly contributed to mineral resource depletion (1.19 kg Cu eq) because of the extraction of non-renewable inputs. Other notable burdens included freshwater ecotoxicity (133.92 kg 1,4-DCB), water consumption (150.52 m³), and global warming (22,900 kg CO2 eq). The findings suggest that adopting energy-efficient mixing methods and sourcing silica from secondary materials could cut environmental impacts while still maintaining the performance benefits of nano-silica modification.",
+  "lockAuthors": true,
+  "sources": [
+    "crossref",
+    "openalex",
+    "orcid"
+  ]
+}

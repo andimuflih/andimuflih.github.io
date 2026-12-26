@@ -1,0 +1,30 @@
+{
+  "title": "Extending Superpave Pavement Service Life through Nano-SiO2 Binder Modification: A Mechanistic-Empirical Analysis for Sustainable Road Infrastructure in Tropical Regions",
+  "authors": [
+    "Andi Muflih Marsuq Muthaher",
+    "Fardzanela Suwarto",
+    "Dita Mentari Putri",
+    "Yanida Agustina"
+  ],
+  "year": 2026,
+  "type": "conference-paper",
+  "venue": "IOP Conference Series: Earth and Environmental Science",
+  "volume": "1686",
+  "issue": "1",
+  "pages": "012011",
+  "publisher": "IOP Publishing",
+  "doi": "10.1088/1755-1315/1686/1/012011",
+  "url": "https://doi.org/10.1088/1755-1315/1686/1/012011",
+  "pdfUrl": "https://iopscience.iop.org/article/10.1088/1755-1315/1686/1/012011/pdf",
+  "citedBy": 0,
+  "topics": [
+    "Pavement Engineering",
+    "Sustainable Materials"
+  ],
+  "abstract": "The formation of early rutting and fatigue cracking due to high pavement loads and temperatures, particularly in the tropical regions of Indonesia, makes Superpave asphalt pavements vulnerable. Numerous studies on the use of nano-silica (Nano-SiO2) have demonstrated a significant improvement in the rheological properties of asphalt binder. However, there is still limited literature addressing the benefits regarding the service life of structural pavements. This study applies a mechanistic-empirical method to provide a comparative evaluation of the structural performance of original PG 64-16 Superpave pavement and a version modified with 5% Nano-SiO2. This research employs four analytical stages: 1) determining A-VTS parameters, 2) predicting dynamic modulus using the Witczak equation (NGRP 1-37A), 3) structural analysis using the KENLAYER software, and 4) predicting pavement service life using the transfer function from the Asphalt Institute. The results show that at a predicted temperature of 41.6°C, based on viscosity data from previous studies and A-VTS analysis, the viscosity value increased by 135.7%. This increase resulted in a 33.85% rise in the dynamic modulus of the AC-WC layer, from 225,756 psi to 302,188. Additionally, analysis using KENLAYER indicated a 3.19% decrease in the critical tensile strain of the AC-BC layer and a 6.14% decrease in the vertical compressive strain of the subgrade soil. This increased the number of repeated loading cycles by 11.30% for fatigue cracking and by 32.71% for permanent deformation. The pavement service life is also estimated to increase from 11.19 years to 12.45 years for the fatigue cracking failure mode in the lower AC-BC layer. This indicates that Nano-Silica (Nano-SiO2) can improve the durability of Superpave pavements in tropical regions.",
+  "featured": true,
+  "sources": [
+    "crossref",
+    "openalex"
+  ]
+}

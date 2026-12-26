@@ -1,0 +1,262 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ProfileLinks from '../../components/ProfileLinks.astro';
+import PublicationCard from '../../components/PublicationCard.astro';
+import { profile, siteConfig } from '../../data/profile';
+import syncMeta from '../../data/sync-meta.json';
+import { getPublicationTypeLabel } from '../../lib/citations';
+
+const allPubs = await getCollection('publications');
+const sorted = [...allPubs].sort((a, b) => {
+  if (b.data.year !== a.data.year) return b.data.year - a.data.year;
+  return (b.data.citedBy ?? 0) - (a.data.citedBy ?? 0);
+});
+
+const years = [...new Set(sorted.map((p) => p.data.year))].sort((a, b) => b - a);
+const types = [...new Set(sorted.map((p) => p.data.type))];
+const topics = [...new Set(sorted.flatMap((p) => p.data.topics))].sort();
+const journalCount = sorted.filter((p) => p.data.type === 'journal-article').length;
+const conferenceCount = sorted.filter((p) => p.data.type === 'conference-paper').length;
+const totalCitations = sorted.reduce((sum, p) => sum + (p.data.citedBy ?? 0), 0);
+---
+
+<BaseLayout
+  title="Publications"
+  description={`Peer-reviewed journal articles and conference papers by ${profile.fullName}, synchronized from ORCID, OpenAlex, and CrossRef.`}
+  canonicalPath="/publications"
+>
+  <section class="mx-auto max-w-5xl px-5 py-12 sm:px-8 sm:py-16">
+    <p class="text-xs font-semibold uppercase tracking-widest text-accent-warm">Research</p>
+    <h1 class="mt-2 font-serif text-3xl font-semibold text-ink sm:text-4xl">Publications</h1>
+    <p class="mt-3 max-w-2xl text-base leading-relaxed text-ink-muted">
+      Peer-reviewed journal articles, conference proceedings, and scholarly works aggregated from{' '}
+      <strong class="font-medium text-ink-secondary">ORCID</strong>,{' '}
+      <strong class="font-medium text-ink-secondary">OpenAlex</strong>, and{' '}
+      <strong class="font-medium text-ink-secondary">CrossRef</strong>. Last synced{' '}
+      <span class="font-mono text-xs">{syncMeta.lastSyncedAt}</span>.
+    </p>
+
+    <div class="mt-6">
+      <ProfileLinks profiles={profile.profiles} />
+    </div>
+
+    {siteConfig.showNotionReferenceLink && (
+      <p class="mt-3 text-xs text-ink-muted">
+        Prefer the older table view?{' '}
+        <a
+          href={siteConfig.notionPublicationsUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          class="link-subtle"
+        >
+          Open legacy Notion database &rarr;
+        </a>
+      </p>
+    )}
+
+    <!-- Summary Metrics -->
+    <dl class="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div class="rounded-xl border border-border bg-surface px-4 py-3.5">
+        <dt class="text-xs text-ink-muted">Total Works</dt>
+        <dd class="mt-1 font-serif text-2xl font-semibold text-ink">{sorted.length}</dd>
+      </div>
+      <div class="rounded-xl border border-border bg-surface px-4 py-3.5">
+        <dt class="text-xs text-ink-muted">Journal Articles</dt>
+        <dd class="mt-1 font-serif text-2xl font-semibold text-ink">{journalCount}</dd>
+      </div>
+      <div class="rounded-xl border border-border bg-surface px-4 py-3.5">
+        <dt class="text-xs text-ink-muted">Conference Papers</dt>
+        <dd class="mt-1 font-serif text-2xl font-semibold text-ink">{conferenceCount}</dd>
+      </div>
+      <div class="rounded-xl border border-border bg-surface px-4 py-3.5">
+        <dt class="text-xs text-ink-muted">Citations (OpenAlex)</dt>
+        <dd class="mt-1 font-serif text-2xl font-semibold text-ink">{totalCitations}</dd>
+      </div>
+    </dl>
+
+    <!-- Search & Filter Controls -->
+    <div class="mt-8 rounded-xl border border-border bg-surface p-4 sm:p-5">
+      <div class="grid gap-3 sm:grid-cols-12">
+        <div class="sm:col-span-5">
+          <label for="pub-search" class="sr-only">Search publications</label>
+          <input
+            id="pub-search"
+            type="search"
+            placeholder="Search title, author, venue, or DOI…"
+            class="w-full rounded-lg border border-border bg-canvas px-3.5 py-2 text-sm text-ink placeholder:text-ink-muted/70 focus:border-accent focus:outline-none"
+          />
+        </div>
+        <div class="sm:col-span-2">
+          <label for="pub-year" class="sr-only">Filter by year</label>
+          <select
+            id="pub-year"
+            class="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+          >
+            <option value="">All years</option>
+            {years.map((y) => <option value={String(y)}>{y}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-3">
+          <label for="pub-topic" class="sr-only">Filter by topic</label>
+          <select
+            id="pub-topic"
+            class="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+          >
+            <option value="">All topics</option>
+            {topics.map((t) => <option value={t.toLowerCase()}>{t}</option>)}
+          </select>
+        </div>
+        <div class="sm:col-span-2">
+          <label for="pub-sort" class="sr-only">Sort publications</label>
+          <select
+            id="pub-sort"
+            class="w-full rounded-lg border border-border bg-canvas px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none"
+          >
+            <option value="newest">Newest first</option>
+            <option value="oldest">Oldest first</option>
+            <option value="cited">Most cited</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap gap-1.5" role="group" aria-label="Filter by publication type">
+          <button
+            type="button"
+            data-type-pill=""
+            aria-pressed="true"
+            class="type-pill rounded-full border border-accent bg-accent px-3 py-1 text-xs font-medium text-white transition-colors"
+          >
+            All types
+          </button>
+          {
+            types.map((t) => (
+              <button
+                type="button"
+                data-type-pill={t}
+                aria-pressed="false"
+                class="type-pill rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium text-ink-secondary transition-colors hover:border-accent hover:text-accent"
+              >
+                {getPublicationTypeLabel(t)}
+              </button>
+            ))
+          }
+        </div>
+
+        <div class="flex items-center gap-3 text-xs text-ink-muted">
+          <span id="pub-count" aria-live="polite">
+            Showing {sorted.length} of {sorted.length}
+          </span>
+          <button
+            id="pub-reset"
+            type="button"
+            class="hidden font-medium text-accent underline underline-offset-2 hover:text-accent-hover"
+          >
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Publication List -->
+    <div id="pub-list" class="mt-6 grid gap-4">
+      {sorted.map((entry) => <PublicationCard entry={entry} />)}
+    </div>
+
+    <p id="pub-empty" class="mt-8 hidden rounded-xl border border-dashed border-border-strong bg-surface p-8 text-center text-sm text-ink-muted">
+      No publications match the current filters. Try clearing your search or selecting &ldquo;All types&rdquo;.
+    </p>
+  </section>
+</BaseLayout>
+
+<script is:inline>
+  (() => {
+    const searchInput = document.getElementById('pub-search');
+    const yearSelect = document.getElementById('pub-year');
+    const topicSelect = document.getElementById('pub-topic');
+    const sortSelect = document.getElementById('pub-sort');
+    const pills = Array.from(document.querySelectorAll('.type-pill'));
+    const list = document.getElementById('pub-list');
+    const countEl = document.getElementById('pub-count');
+    const resetBtn = document.getElementById('pub-reset');
+    const emptyEl = document.getElementById('pub-empty');
+    if (!list) return;
+
+    const cards = Array.from(list.querySelectorAll('.pub-item'));
+    const total = cards.length;
+    let selectedType = '';
+
+    const setPillStyles = () => {
+      for (const pill of pills) {
+        const active = pill.dataset.typePill === selectedType;
+        pill.setAttribute('aria-pressed', String(active));
+        pill.classList.toggle('bg-accent', active);
+        pill.classList.toggle('border-accent', active);
+        pill.classList.toggle('text-white', active);
+        pill.classList.toggle('bg-canvas', !active);
+        pill.classList.toggle('border-border', !active);
+        pill.classList.toggle('text-ink-secondary', !active);
+      }
+    };
+
+    const applyFilters = () => {
+      const q = (searchInput?.value || '').trim().toLowerCase();
+      const year = yearSelect?.value || '';
+      const topic = topicSelect?.value || '';
+      const sort = sortSelect?.value || 'newest';
+
+      let visible = 0;
+      const ordered = [...cards].sort((a, b) => {
+        const ya = Number(a.dataset.year || 0);
+        const yb = Number(b.dataset.year || 0);
+        const ca = Number(a.dataset.cited || 0);
+        const cb = Number(b.dataset.cited || 0);
+        if (sort === 'oldest') return ya - yb || cb - ca;
+        if (sort === 'cited') return cb - ca || yb - ya;
+        return yb - ya || cb - ca;
+      });
+
+      for (const card of ordered) {
+        list.appendChild(card);
+        const matchQ = !q || (card.dataset.search || '').includes(q);
+        const matchYear = !year || card.dataset.year === year;
+        const matchType = !selectedType || card.dataset.type === selectedType;
+        const matchTopic = !topic || (card.dataset.topics || '').split('|').includes(topic);
+        const show = matchQ && matchYear && matchType && matchTopic;
+        card.classList.toggle('hidden', !show);
+        if (show) visible++;
+      }
+
+      if (countEl) countEl.textContent = `Showing ${visible} of ${total}`;
+      if (emptyEl) emptyEl.classList.toggle('hidden', visible > 0);
+      if (resetBtn) {
+        const filtered = Boolean(q || year || topic || selectedType || sort !== 'newest');
+        resetBtn.classList.toggle('hidden', !filtered);
+      }
+    };
+
+    searchInput?.addEventListener('input', applyFilters);
+    yearSelect?.addEventListener('change', applyFilters);
+    topicSelect?.addEventListener('change', applyFilters);
+    sortSelect?.addEventListener('change', applyFilters);
+
+    for (const pill of pills) {
+      pill.addEventListener('click', () => {
+        selectedType = pill.dataset.typePill || '';
+        setPillStyles();
+        applyFilters();
+      });
+    }
+
+    resetBtn?.addEventListener('click', () => {
+      if (searchInput) searchInput.value = '';
+      if (yearSelect) yearSelect.value = '';
+      if (topicSelect) topicSelect.value = '';
+      if (sortSelect) sortSelect.value = 'newest';
+      selectedType = '';
+      setPillStyles();
+      applyFilters();
+    });
+  })();
+</script>
