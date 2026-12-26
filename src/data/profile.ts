@@ -63,6 +63,7 @@ export const profile = {
     googleScholarUser: 'SVRoCj4AAAAJ',
     scopusAuthorId: '60222586800',
     sintaId: '6928264',
+    researchGateProfile: 'Andi-Muthaher-2',
   },
   tagline:
     'Transportation and pavement engineering researcher exploring structural layer interactions, sustainable road materials, and life-cycle assessment.',
@@ -138,6 +139,13 @@ export const profile = {
       shortLabel: 'OpenAlex',
       value: 'A5116971769',
       url: 'https://openalex.org/authors/A5116971769',
+    },
+    {
+      id: 'researchgate',
+      label: 'ResearchGate',
+      shortLabel: 'ResearchGate',
+      value: 'Andi-Muthaher-2',
+      url: 'https://www.researchgate.net/profile/Andi-Muthaher-2',
     },
   ] satisfies AcademicProfileLink[],
   appointment: {
