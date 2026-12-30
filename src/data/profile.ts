@@ -79,7 +79,7 @@ export const profile = {
     'Flexible Pavement Mechanics',
     'Sustainable Road Materials',
     'Life Cycle Assessment & Cost',
-    'Construction Equipment Simulation',
+
   ],
   appointments: [
     {
